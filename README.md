@@ -1,202 +1,36 @@
-# Sistema de Gestión Bibliotecaria
+# Quality checks for a library management system
 
-Sistema de gestión bibliotecaria desarrollado como proyecto académico de Ingenieria de Software. Incluye un backend en Java con Spring Boot y un frontend en Vue 3 para administrar usuarios, libros, préstamos, reseñas y pagos de amonestaciones
+This is a fork of a library application that other students wrote ([original repository](https://github.com/Sgontardo/gestion-bibliotecaria), Spring Boot and Vue 3). The application is theirs. This fork adds the work of Team 11 in the Software Quality Assurance course at UCAB: automated checks, a test plan, defect reports and a public metrics dashboard.
 
-## Ecosistema de calidad (SQA)
+**[See the metrics dashboard](https://odjaramillo.github.io/gestion-bibliotecaria-sqa/)** (in Spanish)
 
-Este fork es el proyecto de Aseguramiento de la Calidad de Software (UCAB). Sobre la
-aplicación construí un ecosistema de calidad automatizado en GitHub, con referencia a
-IEEE 730, ISO/IEC 12207 e ISO/IEC 25010.
+## What the fork adds
 
-**Dashboard de métricas:** https://odjaramillo.github.io/gestion-bibliotecaria-sqa/
-
-| Pieza | Qué hace |
+| Workflow | What it does |
 | :--- | :--- |
-| `ci-static.yml` | Análisis estático del backend: compilación, Checkstyle y SpotBugs |
-| `ci-tests.yml` | Pruebas dinámicas separadas en regresión y defectos conocidos, con cobertura JaCoCo |
-| `ci-e2e.yml` | Pruebas de aceptación de punta a punta con Playwright |
-| `ci-metricas.yml` | Tests (pytest) de los scripts que calculan métricas y generan el sitio |
-| `pages-dashboard.yml` | Calcula los KPIs del proceso desde los issues y los reportes de JaCoCo y Surefire, y publica el dashboard; corre en cada push a `main` y cada lunes |
-| `pr-project.yml` | Agrega cada PR al tablero, le pone etiquetas y sincroniza su estado |
-| `sync-labels.yml` | Mantiene las etiquetas alineadas con `.github/labels.yml`, la taxonomía única de hallazgos, defectos y no conformidades |
+| `ci-static.yml` | Compiles the backend and runs Checkstyle and SpotBugs |
+| `ci-tests.yml` | Runs the tests in two groups, regression and known defects, with JaCoCo coverage |
+| `ci-e2e.yml` | Runs acceptance tests in a browser with Playwright |
+| `ci-metricas.yml` | Tests the Python scripts that calculate the metrics |
+| `pages-dashboard.yml` | Calculates the metrics from the issues and the test reports, and publishes the dashboard |
+| `pr-project.yml` | Adds each pull request to the project board and labels it |
+| `sync-labels.yml` | Keeps the repository labels in sync with a file |
 
-Los artefactos del proceso (checklists de inspección, informes de revisión, plan y
-estrategia de pruebas, informes de incidencias) viven en [`sqa/`](sqa/README.md). El plan
-de implementación del ecosistema está en [`PLAN_ECOSISTEMA_SQA.md`](PLAN_ECOSISTEMA_SQA.md).
+The quality plan, the test strategy and the incident reports are in [`sqa/`](sqa/README.md), in Spanish. They follow IEEE 730 and use the ISO/IEC 25010 quality model.
 
-## Tabla de contenido
-- [Ecosistema de calidad (SQA)](#ecosistema-de-calidad-sqa)
-- [Descripcion](#descripcion)
-- [Caracteristicas](#caracteristicas)
-- [Capturas](#capturas)
-- [Requisitos](#requisitos)
-- [Instalacion](#instalacion)
-- [Como ejecutar](#como-ejecutar)
-- [Base de datos](#base-de-datos)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Diagrama de arquitectura](#diagrama-de-arquitectura)
-- [Guia de endpoints](#guia-de-endpoints)
-- [Documentacion](#documentacion)
-- [Notas](#notas)
-- [Licencia](#licencia)
+## What the numbers say
 
-## Descripcion
-El proyecto implementa un sistema web para la gestion de una biblioteca. Permite registrar usuarios y libros, gestionar prestamos y devoluciones, registrar reseñas y comentarios, y manejar amonestaciones con verificacion de pagos (simulado)
+The dashboard shows failures too. In the copy published on 21 September 2026, all the regression tests pass, but instruction coverage is 30.8% and one of the two services measured for branch coverage is at 0%. The target was 50%, so that metric is marked as not met.
 
-## Caracteristicas
-- Autenticación y roles básicos (usuario y bibliotecario)
-- Gestión de libros: registro, modificacion, busqueda y eliminación
-- Gestión de préstamos: crear, renovar y devolver
-- Reseñas y comentarios asociados a libros
-- Amonestaciones con verificación de pago
-- API REST con Spring Boot y persistencia con JPA
-- Interfaz web en Vue 3 consumiendo la API via Axios
+Known defects have their own test group. A red test there documents a bug that is already reported, and a red regression test means that something new broke.
 
-## Capturas
-![Pantalla 1](imagenes/imagen%201.png)
-![Pantalla 2](imagenes/imagen%202.png)
-![Pantalla 3](imagenes/imagen%203.png)
-![Pantalla 4](imagenes/imagen%204.png)
-![Pantalla 5](imagenes/imagen%205.png)
+## Run the application
 
-## Requisitos
-- Java 21
-- Maven 3.9+
-- Node.js 18+ (con npm)
-- MySQL 8+
+You need Java 21, Node.js 18 or later and MySQL 8. Create the database with `src/main/resources/sql/schema.sql` and set your credentials in `src/main/resources/application.properties`.
 
-## Instalacion
-Este proyecto esta desarrollado con:
-- Frontend: Vue 3 (Vue CLI) y Axios
-- Backend: Java 21, Spring Boot 3.4.5, Spring Web, Spring Data JPA, Spring Security, Lombok
-- Base de datos: MySQL
-
-Pasos generales:
-1. Clona el repositorio
-2. Configura la base de datos en `src/main/resources/application.properties`
-3. Instala dependencias del frontend con `npm install` en `biblioteca-frontend`
-4. Compila/ejecuta el backend con Maven
-
-## Como ejecutar
-### Backend (Spring Boot)
-Desde la raiz del proyecto:
-```
-./mvnw spring-boot:run
-```
-Si usas Windows:
-```
-mvnw.cmd spring-boot:run
+```bash
+./mvnw spring-boot:run                                    # backend
+cd biblioteca-frontend && npm install && npm run serve    # frontend
 ```
 
-### Frontend (Vue)
-Desde `biblioteca-frontend`:
-```
-npm install
-npm run serve
-```
-
-## Base de datos
-La aplicación usa MySQL y se conecta a la base `biblioteca_db`
-
-Configuracion actual (ver [src/main/resources/application.properties](src/main/resources/application.properties)):
-- URL: `jdbc:mysql://localhost:3306/biblioteca_db`
-- Usuario: `root`
-- Contraseña:
-
-El esquema de la base se encuentra en [src/main/resources/sql/schema.sql](src/main/resources/sql/schema.sql). Las tablas principales son:
-- `usuarios`
-- `libros`
-- `prestamos`
-- `amonestaciones`
-- `resenas`
-- `comentario_resena`
-
-Si quieres inicializar manualmente la base, ejecuta el script `schema.sql` en tu servidor MySQL. El archivo [src/main/resources/sql/data.sql](src/main/resources/sql/data.sql) esta vacio por defecto
-
-## Estructura del proyecto
-```
-.
-├─ biblioteca-frontend/         # Cliente Vue 3
-│  ├─ public/                   # HTML base
-│  └─ src/                      # Componentes y app Vue
-├─ documentacion/               # Documentacion del proyecto
-├─ imagenes/                    # Capturas para el README
-├─ src/
-│  ├─ main/
-│  │  ├─ java/com/biblioteca/   # Backend Spring Boot
-│  │  │  ├─ config/             # Configuracion (seguridad, etc)
-│  │  │  ├─ controller/         # Controladores REST
-│  │  │  ├─ dto/                # Objetos de transferencia
-│  │  │  ├─ model/              # Entidades JPA
-│  │  │  ├─ repository/         # Repositorios JPA
-│  │  │  ├─ security/           # Servicios de seguridad
-│  │  │  └─ service/            # Logica de negocio
-│  │  └─ resources/
-│  │     ├─ application.properties
-│  │     └─ sql/                # Scripts de BD
-│  └─ test/                     # Pruebas
-└─ pom.xml                      # Configuracion Maven
-```
-
-## Diagrama de arquitectura
-```mermaid
-flowchart LR
-	U[Usuario] --> FE[Frontend Vue 3]
-	FE -->|HTTP/JSON| BE[Backend Spring Boot]
-	BE -->|JPA/Hibernate| DB[(MySQL)]
-```
-
-## Guia de endpoints
-Base URL: `/api`
-
-### Autenticacion y usuarios
-- POST `/login`
-- POST `/usuarios/registro`
-- GET `/usuarios/me`
-- PUT `/usuarios/nombre`
-- PUT `/usuarios/contrasena`
-- DELETE `/usuarios`
-
-### Libros
-- GET `/libros`
-- POST `/libros`
-- GET `/libros/isbn/{isbn}`
-- PUT `/libros/isbn/{isbn}`
-- DELETE `/libros/isbn/{isbn}`
-
-### Prestamos
-- POST `/prestar`
-- POST `/prestamos/devolver`
-- GET `/prestamos`
-- GET `/prestamos/activos`
-- GET `/prestamos/usuario/{usuarioId}`
-- GET `/prestamos/finalizados`
-- PUT `/prestamos/{id}/renovar`
-
-### Resenas y comentarios
-- POST `/resenas`
-- GET `/resenas/libro/{libroId}`
-- PUT `/resenas/{id}`
-- DELETE `/resenas/{id}`
-- POST `/comentarios-resena`
-- GET `/comentarios-resena/resena/{resenaId}`
-- PUT `/comentarios-resena/{id}`
-- DELETE `/comentarios-resena/{id}`
-
-### Amonestaciones
-- GET `/amonestaciones-usuario/mis-amonestaciones`
-- PUT `/amonestaciones-usuario/pagar`
-- GET `/amonestaciones-usuario/todas`
-- PUT `/amonestaciones-usuario/verificar/{id}`
-- DELETE `/amonestaciones/{id}`
-
-## Documentacion
-La documentacion del proyecto se encuentra en la carpeta [documentacion](documentacion)
-
-## Notas
-- Proyecto académico para la materia de Ingenieria de Software
-- Configura credenciales de base de datos antes de ejecutar
-- Para despliegue, compila el frontend con `npm run build`
-
-## Licencia
-Uso académico 
+The original Spanish documentation, with the endpoints and the screenshots, is in [`README.es.md`](README.es.md).
